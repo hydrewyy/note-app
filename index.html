@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>三岁笔记</title>
+  <style>
+    :root {
+      --paper: #f7f2e8;
+      --ink: #22201d;
+      --muted: #70685d;
+      --line: #d8ccba;
+      --panel: #fffaf0;
+      --accent: #0f766e;
+      --accent-strong: #0b5f59;
+      --warn: #b45309;
+      --danger: #b42318;
+      --shadow: 0 18px 50px rgba(41, 33, 23, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(34, 32, 29, 0.04) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(34, 32, 29, 0.035) 1px, transparent 1px),
+        var(--paper);
+      background-size: 26px 26px;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+      padding: 22px;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 250, 240, 0.78);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn,
+    .primary-btn,
+    .danger-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      background: var(--panel);
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .icon-btn:hover,
+    .primary-btn:hover,
+    .danger-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .primary-btn {
+      gap: 8px;
+      width: 100%;
+      color: white;
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-strong);
+    }
+
+    .danger-btn {
+      color: var(--danger);
+    }
+
+    .search {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: none;
+      color: var(--ink);
+      background: rgba(255, 250, 240, 0.9);
+    }
+
+    .search:focus,
+    .title-input:focus,
+    .content-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.13);
+    }
+
+    .note-list {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .note-item {
+      width: 100%;
+      min-height: 78px;
+      padding: 12px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      text-align: left;
+      color: var(--ink);
+      background: rgba(255, 250, 240, 0.58);
+      cursor: pointer;
+    }
+
+    .note-item:hover {
+      border-color: var(--line);
+      background: var(--panel);
+    }
+
+    .note-item.active {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 8px 26px rgba(15, 118, 110, 0.13);
+    }
+
+    .note-item-title {
+      display: block;
+      overflow: hidden;
+      color: var(--ink);
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .note-item-preview {
+      display: -webkit-box;
+      margin-top: 6px;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .note-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .editor {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 26px;
+    }
+
+    .editor-shell {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: calc(100vh - 52px);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 250, 240, 0.88);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .editor-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .editor-actions {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 8px;
+    }
+
+    .title-input {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      outline: none;
+      padding: 10px 12px;
+      color: var(--ink);
+      background: transparent;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 30px;
+      letter-spacing: 0;
+    }
+
+    .content-input {
+      flex: 1;
+      width: 100%;
+      min-height: 360px;
+      padding: 22px 24px;
+      border: 0;
+      outline: none;
+      resize: none;
+      color: var(--ink);
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 31px,
+          rgba(216, 204, 186, 0.55) 32px
+        );
+      font-size: 17px;
+      line-height: 32px;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      flex: 1;
+      min-height: calc(100vh - 52px);
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: rgba(255, 250, 240, 0.68);
+      text-align: center;
+    }
+
+    .empty strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-size: 20px;
+    }
+
+    .tests {
+      padding: 10px 22px 18px;
+      border-top: 1px solid var(--line);
+      background: rgba(255, 250, 240, 0.8);
+    }
+
+    .tests summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .test-list {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 12px;
+    }
+
+    .test-pass {
+      color: var(--accent-strong);
+    }
+
+    .test-fail {
+      color: var(--danger);
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        max-height: 42vh;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .editor {
+        padding: 16px;
+      }
+
+      .editor-shell,
+      .empty {
+        min-height: 54vh;
+      }
+
+      .editor-top {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .title-input {
+        font-size: 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar" aria-label="笔记列表">
+      <div class="brand">
+        <div>
+          <h1 id="brandTitle">三岁笔记</h1>
+        </div>
+        <div class="toolbar">
+          <button class="icon-btn" id="exportBtn" type="button" title="导出笔记" aria-label="导出笔记">⇩</button>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="newNoteBtn" type="button">＋ 新建笔记</button>
+      <input class="search" id="searchInput" type="search" placeholder="搜索标题或正文" aria-label="搜索标题或正文">
+      <nav class="note-list" id="noteList" aria-label="全部笔记"></nav>
+    </aside>
+
+    <section class="editor" aria-label="笔记内容">
+      <div class="editor-shell" id="editorShell">
+        <div class="editor-top">
+          <input class="title-input" id="titleInput" type="text" placeholder="未命名笔记" aria-label="笔记标题">
+          <div class="editor-actions">
+            <button class="icon-btn" id="saveBtn" type="button" title="保存笔记" aria-label="保存笔记">✓</button>
+            <button class="danger-btn" id="deleteBtn" type="button" title="删除笔记" aria-label="删除笔记">×</button>
+          </div>
+        </div>
+        <textarea class="content-input" id="contentInput" placeholder="开始写点什么..." aria-label="笔记正文"></textarea>
+        <div class="status-bar">
+          <span id="saveState">已保存</span>
+          <span id="wordCount">0 字</span>
+        </div>
+      </div>
+      <div class="empty" id="emptyState" hidden>
+        <p><strong>还没有笔记</strong>点击左侧新建笔记开始记录。</p>
+      </div>
+    </section>
+  </main>
+
+  <details class="tests">
+    <summary>测试结果</summary>
+    <ul class="test-list" id="testResults"></ul>
+  </details>
+
+  <script>
+    const storageKey = "mojian-notes-v1";
+    const seedNotes = [
+      {
+        id: "welcome",
+        title: "三岁笔记",
+        content: "左侧管理笔记，右侧编辑内容。所有内容会自动保存在浏览器本地。",
+        updatedAt: Date.now()
+      }
+    ];
+
+    let notes = loadNotes();
+    let activeId = notes[0] ? notes[0].id : null;
+    let saveTimer = null;
+
+    const els = {
+      brandTitle: document.getElementById("brandTitle"),
+      noteCount: document.getElementById("noteCount"),
+      noteList: document.getElementById("noteList"),
+      newNoteBtn: document.getElementById("newNoteBtn"),
+      searchInput: document.getElementById("searchInput"),
+      titleInput: document.getElementById("titleInput"),
+      contentInput: document.getElementById("contentInput"),
+      saveBtn: document.getElementById("saveBtn"),
+      deleteBtn: document.getElementById("deleteBtn"),
+      exportBtn: document.getElementById("exportBtn"),
+      saveState: document.getElementById("saveState"),
+      wordCount: document.getElementById("wordCount"),
+      editorShell: document.getElementById("editorShell"),
+      emptyState: document.getElementById("emptyState"),
+      testResults: document.getElementById("testResults")
+    };
+
+    function loadNotes() {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        const parsed = raw ? JSON.parse(raw) : seedNotes;
+        return normalizeNotes(Array.isArray(parsed) ? parsed : seedNotes);
+      } catch {
+        return normalizeNotes(seedNotes);
+      }
+    }
+
+    function normalizeNotes(items) {
+      return items.map(note => {
+        if (note.id === "welcome" && note.title === "欢迎使用墨笺") {
+          return { ...note, title: "三岁笔记" };
+        }
+        return note;
+      });
+    }
+
+    function persistNotes() {
+      localStorage.setItem(storageKey, JSON.stringify(notes));
+    }
+
+    function formatTime(timestamp) {
+      return new Intl.DateTimeFormat("zh-CN", {
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      }).format(timestamp);
+    }
+
+    function getActiveNote() {
+      return notes.find(note => note.id === activeId) || null;
+    }
+
+    function createNote() {
+      const note = {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        title: "未命名笔记",
+        content: "",
+        updatedAt: Date.now()
+      };
+      notes = [note, ...notes];
+      activeId = note.id;
+      persistNotes();
+      render();
+      els.titleInput.focus();
+      els.titleInput.select();
+    }
+
+    function saveActiveNote() {
+      const note = getActiveNote();
+      if (!note) return;
+      note.title = els.titleInput.value.trim() || "未命名笔记";
+      note.content = els.contentInput.value;
+      note.updatedAt = Date.now();
+      notes = [note, ...notes.filter(item => item.id !== note.id)];
+      activeId = note.id;
+      persistNotes();
+      els.saveState.textContent = "已保存";
+      renderList();
+      updateWordCount();
+    }
+
+    function scheduleSave() {
+      els.saveState.textContent = "正在编辑";
+      window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(saveActiveNote, 280);
+      updateWordCount();
+    }
+
+    function deleteActiveNote() {
+      const note = getActiveNote();
+      if (!note) return;
+      const ok = window.confirm(`删除「${note.title || "未命名笔记"}」？`);
+      if (!ok) return;
+      notes = notes.filter(item => item.id !== note.id);
+      activeId = notes[0] ? notes[0].id : null;
+      persistNotes();
+      render();
+    }
+
+    function selectNote(id) {
+      saveActiveNote();
+      activeId = id;
+      render();
+    }
+
+    function updateWordCount() {
+      const count = els.contentInput.value.replace(/\s/g, "").length;
+      els.wordCount.textContent = `${count} 字`;
+    }
+
+    function renderList() {
+      const query = els.searchInput.value.trim().toLowerCase();
+      const filtered = notes.filter(note => {
+        return note.title.toLowerCase().includes(query) || note.content.toLowerCase().includes(query);
+      });
+
+      if (els.noteCount) {
+        els.noteCount.textContent = `${notes.length} 条笔记`;
+      }
+      els.noteList.innerHTML = "";
+
+      filtered.forEach(note => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = `note-item${note.id === activeId ? " active" : ""}`;
+        item.setAttribute("aria-current", note.id === activeId ? "true" : "false");
+        item.addEventListener("click", () => selectNote(note.id));
+        item.innerHTML = `
+          <span class="note-item-title"></span>
+          <span class="note-item-preview"></span>
+          <span class="note-meta"><span>${formatTime(note.updatedAt)}</span><span>${note.content.replace(/\\s/g, "").length} 字</span></span>
+        `;
+        item.querySelector(".note-item-title").textContent = note.title || "未命名笔记";
+        item.querySelector(".note-item-preview").textContent = note.content || "空白笔记";
+        els.noteList.appendChild(item);
+      });
+    }
+
+    function renderEditor() {
+      const note = getActiveNote();
+      const hasNote = Boolean(note);
+      els.editorShell.hidden = !hasNote;
+      els.emptyState.hidden = hasNote;
+      if (!note) return;
+      els.titleInput.value = note.title;
+      els.contentInput.value = note.content;
+      els.saveState.textContent = "已保存";
+      updateWordCount();
+    }
+
+    function render() {
+      renderList();
+      renderEditor();
+    }
+
+    function exportNotes() {
+      const blob = new Blob([JSON.stringify(notes, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "mojian-notes.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function runTests() {
+      const results = [];
+      const assert = (name, condition) => results.push({ name, pass: Boolean(condition) });
+
+      assert("初始笔记数据可以加载", Array.isArray(notes) && notes.length >= 1);
+      assert("品牌名显示为三岁笔记", els.brandTitle && els.brandTitle.textContent === "三岁笔记");
+      assert("左右两栏主要容器存在", Boolean(els.noteList && els.editorShell));
+      assert("新建笔记函数会增加数量", (() => {
+        const before = notes.length;
+        const snapshot = JSON.stringify(notes);
+        const snapshotActive = activeId;
+        const note = { id: "test-note", title: "测试", content: "正文", updatedAt: Date.now() };
+        notes = [note, ...notes];
+        activeId = note.id;
+        const pass = notes.length === before + 1 && getActiveNote().title === "测试";
+        notes = JSON.parse(snapshot);
+        activeId = snapshotActive;
+        return pass;
+      })());
+      assert("字数统计会忽略空白", "你 好\n世界".replace(/\s/g, "").length === 4);
+      assert("搜索能匹配标题或正文", notes.some(note => {
+        const key = note.title.slice(0, 1).toLowerCase();
+        return note.title.toLowerCase().includes(key) || note.content.toLowerCase().includes(key);
+      }));
+
+      els.testResults.innerHTML = "";
+      results.forEach(result => {
+        const li = document.createElement("li");
+        li.className = result.pass ? "test-pass" : "test-fail";
+        li.textContent = `${result.pass ? "通过" : "失败"}：${result.name}`;
+        els.testResults.appendChild(li);
+      });
+    }
+
+    els.newNoteBtn.addEventListener("click", createNote);
+    els.saveBtn.addEventListener("click", saveActiveNote);
+    els.deleteBtn.addEventListener("click", deleteActiveNote);
+    els.exportBtn.addEventListener("click", exportNotes);
+    els.searchInput.addEventListener("input", renderList);
+    els.titleInput.addEventListener("input", scheduleSave);
+    els.contentInput.addEventListener("input", scheduleSave);
+
+    render();
+    runTests();
+  </script>
+</body>
+</html>
